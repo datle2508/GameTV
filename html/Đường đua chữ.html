@@ -22,6 +22,11 @@ TƯƠNG THÍCH: chỉ dùng biến CSS thường (không light-dark(), inset, as
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);background-image:radial-gradient(var(--dot) 2px,transparent 2.5px);background-size:30px 30px;color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
+/* chống bấm nhầm của bé: chạm đôi không phóng to, nhấn giữ không bôi chọn chữ/hiện menu (vẫn chụm 2 ngón để zoom được) */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none}
 button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default}
 [hidden]{display:none!important}
@@ -3379,6 +3384,8 @@ function webSpeak(w,tries,cb){
    SỰ KIỆN
    ===================================================================== */
 $("homeBtn").addEventListener("click",()=>show("home"));
+// nhấn giữ trên Android/máy tính không bật menu, trừ ô nhập (để dán key, chép báo cáo)
+document.addEventListener("contextmenu",e=>{const t=e.target.tagName;if(t!=="INPUT"&&t!=="TEXTAREA")e.preventDefault()});
 $("starsBtn").addEventListener("click",()=>{renderGarage();show("garage")});
 $("garageBtn").addEventListener("click",()=>{renderGarage();show("garage")});
 $("parentBtn").addEventListener("click",openGate);

@@ -3,6 +3,8 @@
    SỰ KIỆN
    ===================================================================== */
 $("homeBtn").addEventListener("click",()=>show("home"));
+// nhấn giữ trên Android/máy tính không bật menu, trừ ô nhập (để dán key, chép báo cáo)
+document.addEventListener("contextmenu",e=>{const t=e.target.tagName;if(t!=="INPUT"&&t!=="TEXTAREA")e.preventDefault()});
 $("starsBtn").addEventListener("click",()=>{renderGarage();show("garage")});
 $("garageBtn").addEventListener("click",()=>{renderGarage();show("garage")});
 $("parentBtn").addEventListener("click",openGate);
