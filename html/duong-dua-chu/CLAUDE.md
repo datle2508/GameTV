@@ -32,7 +32,9 @@ Chỉ sửa mã nguồn trong thư mục này. Sau khi sửa, chạy `python3 bu
 | `js/pack.js` | Giọng thu sẵn: `packParts`/`packSpeak` (phát qua `actx`, lỗi thì dùng nguồn giọng cũ), `packPhrases()` = mọi câu cố định cần thu |
 | `js/speech.js` | Micro: claude dictation → SpeechRecognition vi-VN → chế độ bố mẹ chấm |
 | `js/voice.js` | Đọc mẫu: `prov()` chọn nguồn theo `S.ttsProv`: Gemini TTS (key AI Studio miễn phí, lấy danh sách model qua API) hoặc Google Cloud TTS. Hai nguồn dùng chung cache `aiAudio`. Dự phòng: giọng Claude → speechSynthesis. Góc bố mẹ: `renderAI` |
-| `js/main.js` | Gắn sự kiện, điều khiển remote/bàn phím, khởi động |
+| `js/main.js` | Gắn sự kiện, điều khiển remote/bàn phím, chặn menu nhấn giữ (trừ ô nhập), khởi động |
+| `tools/make_audio.py` | Tạo giọng thu sẵn vào `audio/` và `js/packdata.js` (xem mục Giọng thu sẵn) |
+| `tools/phrases.html` | Trang `make_audio.py` mở bằng Edge/Chrome không giao diện để lấy `packPhrases()`; có tự kiểm tra (`numChoices`), sai thì `make_audio.py` dừng |
 
 Thêm một trò mới:
 1. Thêm một mục vào `MODES` (`data.js`), gồm `grp`, và `selfSay`/`noWeak`/`src` nếu cần.
@@ -50,12 +52,13 @@ Thêm một trò mới:
 - Khi bật micro, phải dừng mọi giọng đọc đang phát (`startListen`). Nếu không, micro nghe nhầm giọng máy thành bé đọc.
 - Vòng lặp tìm lựa chọn ngẫu nhiên phải có giới hạn số lần (xem `numChoices`): khoảng số hẹp từng làm treo trình duyệt.
 - Đặt tên class cho phần tử mới phải tránh trùng class sẵn có (vd `.star` của đường đua, `.card`).
+- Chống bấm nhầm của bé (`base.css`, `main.js`): chạm đôi không phóng to (`touch-action:manipulation`), nhấn giữ không bôi chọn chữ hay hiện menu. Ô nhập mới phải là `input`/`textarea` thì mới chọn chữ và dán được (để dán key, chép báo cáo).
 - Dùng `esc()` cho mọi chữ do người dùng nhập trước khi đưa vào `innerHTML`.
 - localStorage dùng tiền tố `ddc_`. Chung cho cả nhà: `settings`, `lessons`, `kids` (hồ sơ), `kid` (bé đang chơi), `gkey` (Google Cloud), `gmkey` (Gemini), `gmout` (model Gemini đang hết lượt). Riêng từng bé (khớp `PERKID` trong `util.js`; bé `k1` giữ khoá cũ, bé khác thành `ddc_<id>.<khoá>`): `prog`, `weak` (từ khó), `rw` (sticker, nhiệm vụ, huy hiệu, cúp), `log` (nhật ký chơi), `ghost_<idBài>` (xe bóng ma), `car`, `deco`, `time` (phút đã chơi hôm nay). Thêm khoá riêng từng bé thì phải thêm vào `PERKID`. IndexedDB `ddc_audio` lưu âm thanh Google.
 
 ## Giọng thu sẵn (audio/)
 `speakVi` phát file thu sẵn nếu cả câu, hoặc mọi câu nhỏ (tách theo `. ! ?`), có trong `PACK`; không thì dùng Gemini/Google/giọng máy. Khi thêm hoặc sửa câu cố định (lời hướng dẫn `MODES.say`, bài mẫu, truyện, câu đố…), cần tạo lại bộ âm thanh:
-`GOOGLE_TTS_KEY=… python3 tools/make_audio.py --voice <tên giọng>` (hoặc lưu key ở `~/.config/gametv/google_tts_key`), rồi `python3 build.py`. Script chỉ tạo file cho câu mới và xoá file không còn dùng. Câu có tên bé chỉ có sẵn cho các tên gợi ý `NAMES_B/NAMES_G`. **Không bao giờ commit key.**
+`GOOGLE_TTS_KEY=… python3 tools/make_audio.py --voice <tên giọng>` (hoặc lưu key ở `~/.config/gametv/google_tts_key`), rồi `python3 build.py`. Script chỉ tạo file cho câu mới và xoá file không còn dùng; mỗi file ghi qua `.tmp` rồi mới đổi tên, nên dừng giữa chừng không để lại mp3 cụt. Câu có tên bé chỉ có sẵn cho các tên gợi ý `NAMES_B/NAMES_G`. **Không bao giờ commit key.**
 
 Thêm bài người dùng gửi (đoạn chép từ nút “📋 Chép các bài tự tạo” ở Góc bố mẹ, dạng `## <icon> <tên bài>` + đoạn văn): thêm vào cuối `BUILTIN` trong `data.js` với id mới `b9`, `b10`… (không dùng lại id cũ vì sao lưu theo id), rồi chạy `make_audio.py` và `build.py`. Bài tự tạo cũ trên máy vẫn còn; bố mẹ có thể tự xoá để khỏi trùng.
 
